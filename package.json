@@ -1,0 +1,19 @@
+{
+  "name": "o2o-ai-restaurant",
+  "version": "1.0.0",
+  "description": "傳統餐飲業 GenAI 轉型與 O2O 智慧服務架構 — 第八組期末展示",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:rule": "node -e \"process.env.AI_MODE='rule';require('./server.js')\"",
+    "build": "node build-static.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "qrcode": "^1.5.4"
+  },
+  "private": true
+}

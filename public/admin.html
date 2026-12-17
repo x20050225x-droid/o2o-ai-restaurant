@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>店家後台｜阿福古早味食堂 O2O 智慧服務</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .shell { display: grid; grid-template-columns: 210px 1fr; min-height: calc(100vh - 60px); }
+  .side { background: #fff; border-right: 1px solid var(--line); padding: 16px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .side button { text-align: left; border: 0; background: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; color: #3b4754; display: flex; align-items: center; gap: 8px; }
+  .side button:hover { background: var(--bg); }
+  .side button.on { background: var(--teal-soft); color: var(--teal); }
+  .side .badge { margin-left: auto; background: var(--orange); color: #fff; border-radius: 999px; font-size: 12px; padding: 0 8px; }
+  .side .foot { margin-top: auto; font-size: 12px; color: var(--muted); padding: 10px 14px; }
+  main { padding: 24px; min-width: 0; }
+  main h1 { margin: 0 0 4px; font-size: 24px; }
+  main .lead { margin: 0 0 20px; color: var(--muted); }
+  .grid { display: grid; gap: 16px; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 18px 20px; }
+  .stat .k { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .stat .v { font-size: 30px; font-weight: 900; line-height: 1.3; }
+  .stat .v small { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .stat .s { font-size: 12px; color: var(--muted); }
+  .stat.teal .v { color: var(--teal); }
+  .stat.orange .v { color: var(--orange); }
+  .two { grid-template-columns: 1fr 1fr; }
+  .box { padding: 18px 20px; }
+  .box h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .barrow { display: grid; grid-template-columns: 120px 1fr 40px; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+  .bar { height: 10px; background: #eef1f5; border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--teal); border-radius: 6px; }
+  .bar.o i { background: var(--orange); }
+
+  .kbwrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+  textarea.editor { width: 100%; min-height: 62vh; font-family: ui-monospace, "Cascadia Code", Consolas, "Microsoft JhengHei", monospace; font-size: 13.5px; line-height: 1.7; border: 1px solid var(--line); border-radius: 12px; padding: 14px; resize: vertical; outline: none; tab-size: 4; }
+  textarea.editor:focus { border-color: var(--teal); }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .warn { background: #fff8e6; border: 1px solid #f5d98b; color: #7a5a00; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 8px; }
+  .quick { max-height: 66vh; overflow-y: auto; }
+  .qrow { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f2f5; font-size: 14px; }
+  .qrow .n { flex: 1; }
+  .qrow.out .n { color: var(--muted); text-decoration: line-through; }
+
+  .hlist { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  .hitem { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; margin-bottom: 8px; cursor: pointer; }
+  .hitem.on { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,89,12,.12); }
+  .hitem .t { font-weight: 700; display: flex; gap: 6px; align-items: center; }
+  .hitem .s { font-size: 12px; color: var(--muted); }
+  .convo { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow-y: auto; padding: 14px; background: var(--bg); border-radius: 12px; margin-bottom: 12px; }
+  .cm { max-width: 80%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; font-size: 14px; background: #fff; border: 1px solid var(--line); }
+  .cm.user { align-self: flex-start; background: #fff; }
+  .cm.assistant { align-self: flex-end; background: var(--teal-soft); border-color: #bfe5dd; }
+  .cm.staff { align-self: flex-end; background: var(--orange-soft); border-color: #f7c9ab; }
+  .cm.system { align-self: center; background: none; border: 0; color: var(--muted); font-size: 12px; }
+  .cm .w { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+  .quickreply { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef1f5; vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; font-weight: 700; }
+  .redeem { display: flex; gap: 10px; align-items: center; }
+  .redeem input { font-size: 28px; font-weight: 800; letter-spacing: .3em; width: 180px; text-align: center; }
+
+  @media (max-width: 1000px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .side .foot { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .two, .kbwrap, .hlist { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/"><small>店家後台</small>阿福古早味食堂</a>
+  <span class="pill teal" id="kbPill"><span class="dot"></span>知識庫</span>
+  <span class="pill" id="aiPill">AI</span>
+  <span class="spacer"></span>
+  <a class="nav" href="/order.html" target="_blank">顧客端 ↗</a>
+</div>
+<div class="shell">
+  <nav class="side">
+    <button data-page="dash" class="on">📊 營運總覽</button>
+    <button data-page="kb">📝 知識庫（菜單）</button>
+    <button data-page="handoff">🧑‍🍳 轉接人工 <span class="badge hidden" id="hBadge"></span></button>
+    <button data-page="orders">🧾 訂單核銷 <span class="badge hidden" id="oBadge"></span></button>
+    <button data-page="crm">💌 顧客與行銷</button>
+    <div class="foot">示範用後台，未設登入。<br><button class="btn btn-sm" id="reset" style="margin-top:8px">清除展示資料</button></div>
+  </nav>
+  <main>
+    <section data-page="dash">
+      <h1>營運總覽</h1>
+      <p class="lead">AI 客服幫店員省下多少時間？轉人工與防護攔截的狀況一目了然。</p>
+      <div class="grid stats" id="stats"></div>
+      <div class="grid two" style="margin-top:16px">
+        <div class="card box"><h3>🔥 熱門品項（線上訂單）</h3><div id="top"></div></div>
+        <div class="card box"><h3>🥗 顧客常見需求（AI 對話分析）</h3><div id="needs"></div></div>
+      </div>
+      <div class="card box" style="margin-top:16px"><h3>🛡️ 治理與防護</h3><div id="gov"></div></div>
+    </section>
+
+    <section data-page="kb" class="hidden">
+      <h1>知識庫（菜單）</h1>
+      <p class="lead">這裡就是 AI 讀的純文字檔 <span class="mono">data/menu.txt</span>。改完按「儲存並同步」，顧客端與 AI 立刻更新——不用寫任何程式。</p>
+      <div class="kbwrap">
+        <div class="card box">
+          <div class="toolbar">
+            <button class="btn btn-primary" id="saveKB">💾 儲存並同步</button>
+            <button class="btn" id="reloadKB">↺ 放棄修改</button>
+            <span class="muted" id="kbMsg" style="font-size:13px"></span>
+          </div>
+          <div id="kbWarn"></div>
+          <textarea class="editor" id="editor" spellcheck="false"></textarea>
+        </div>
+        <div class="card box">
+          <h3>⚡ 一鍵售完／恢復</h3>
+          <p class="muted" style="margin:-6px 0 10px;font-size:13px">尖峰時段最常用：按一下就會改寫檔案的「狀態」欄。</p>
+          <div class="quick" id="quick"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-page="handoff" class="hidden">
+      <h1>轉接人工</h1>
+      <p class="lead">AI 遇到客製化、客訴、嚴重過敏或知識庫沒有的問題時，會自動轉到這裡，由店員接手回覆。</p>
+      <div class="hlist">
+        <div id="hlist"></div>
+        <div class="card box" id="hdetail"><div class="empty">從左邊選一個轉接單</div></div>
+      </div>
+    </section>
+
+    <section data-page="orders" class="hidden">
+      <h1>訂單核銷</h1>
+      <p class="lead">顧客線上下單後到店，出示 4 位數取餐碼，在這裡輸入即完成核銷（O2O 的線下端）。</p>
+      <div class="card box" style="margin-bottom:16px">
+        <form class="redeem" id="redeemForm">
+          <input class="input mono" id="redeemCode" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off">
+          <button class="btn btn-orange btn-lg">核銷取餐碼</button>
+          <span id="redeemMsg"></span>
+        </form>
+      </div>
+      <div class="card box"><table><thead><tr><th>取餐碼</th><th>取餐人</th><th>內容</th><th>金額</th><th>方式／時間</th><th>來源</th><th>狀態</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+    </section>
+
+    <section data-page="crm" class="hidden">
+      <h1>顧客與行銷</h1>
+      <p class="lead">線上點餐的消費紀錄與 AI 對話中的偏好會回流成顧客資料，讓小店也能做精準的個人化行銷。</p>
+      <div class="card box" style="margin-bottom:16px"><h3>💡 行銷建議（依資料自動產生）</h3><div id="ideas"></div></div>
+      <div class="card box"><table><thead><tr><th>顧客</th><th>來店次數</th><th>累積消費</th><th>常點</th><th>偏好／忌口</th><th>最近一次</th></tr></thead><tbody id="crmRows"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+<script src="/admin.js"></script>
+</body>
+</html>
